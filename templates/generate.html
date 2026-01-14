@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Prompt - V.I.B.E.{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <!-- Page Header -->
+    <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-slate-900 mb-2">Generate Your Prompt</h1>
+        <p class="text-slate-600">Select a platform and describe your project to get an optimized prompt</p>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid lg:grid-cols-2 gap-8">
+
+        <!-- Left Column: Input Form -->
+        <div class="space-y-6">
+
+            <!-- Platform Selection -->
+            <div class="card p-8">
+                <h2 class="text-lg font-semibold text-slate-900 mb-6 flex items-center">
+                    <i class="fas fa-layer-group text-vibe-500 mr-3"></i>
+                    Choose Your Platform
+                </h2>
+
+                <div class="grid grid-cols-3 gap-3" id="platform-grid">
+                    {% for platform_id, platform in platforms.items() %}
+                    <button type="button"
+                        class="platform-card relative p-4 bg-white border-2 border-slate-200 rounded-xl text-center transition-all focus:outline-none focus:ring-2 focus:ring-vibe-500 focus:ring-offset-2"
+                        data-platform="{{ platform_id }}" onclick="selectPlatform('{{ platform_id }}')"
+                        style="min-height: 100px;">
+                        <!-- Selected indicator -->
+                        <div class="absolute top-2 right-2 hidden selected-indicator">
+                            <i class="fas fa-check-circle text-vibe-500"></i>
+                        </div>
+
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-2"
+                            style="background-color: {{ platform.color }}15;">
+                            <i class="fas {{ platform.icon }} text-lg" style="color: {{ platform.color }};"></i>
+                        </div>
+                        <span class="text-sm font-medium text-slate-700 block truncate">{{ platform.name }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <!-- Platform Info -->
+                <div id="platform-info" class="hidden mt-6 p-5 bg-slate-50 rounded-lg border-l-4 border-vibe-500">
+                    <h3 class="font-semibold text-slate-900 mb-2" id="platform-name"></h3>
+                    <p class="text-sm text-slate-500 mb-3" id="platform-description"></p>
+                    <div class="flex flex-wrap gap-2" id="platform-stack"></div>
+                </div>
+            </div>
+
+            <!-- Project Details -->
+            <div class="card p-8">
+                <h2 class="text-lg font-semibold text-slate-900 mb-6 flex items-center">
+                    <i class="fas fa-lightbulb text-vibe-500 mr-3"></i>
+                    Describe Your Project
+                </h2>
+
+                <form id="generate-form" class="space-y-6">
+                    <!-- Project Idea (Required) -->
+                    <div>
+                        <label for="project-idea" class="block text-sm font-medium text-slate-900 mb-2">
+                            Project Idea <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="project-idea" name="project_idea" rows="5" class="input-field resize-none"
+                            placeholder="Describe your project in detail. For example: 'A personal finance tracker that lets users log expenses, set budgets, and visualize spending patterns with charts. Include authentication, categories for expenses, and monthly reports.'"
+                            required></textarea>
+                        <p class="text-xs text-slate-400 mt-2">The more detail you provide, the better the generated
+                            prompt will be.</p>
+                    </div>
+
+                    <!-- Project Type -->
+                    <div>
+                        <label for="project-type" class="block text-sm font-medium text-slate-900 mb-2">
+                            Project Type
+                        </label>
+                        <select id="project-type" name="project_type" class="input-field">
+                            <option value="web app">Web Application</option>
+                            <option value="mobile app">Mobile Application</option>
+                            <option value="ui component">UI Component / Design System</option>
+                            <option value="api">API / Backend Service</option>
+                            <option value="full stack">Full Stack Application</option>
+                            <option value="landing page">Landing Page / Marketing Site</option>
+                            <option value="dashboard">Dashboard / Admin Panel</option>
+                            <option value="e-commerce">E-commerce / Marketplace</option>
+                            <option value="cli">CLI Tool / Script</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Tech Stack (Optional) -->
+                    <div>
+                        <label for="tech-stack" class="block text-sm font-medium text-slate-900 mb-2">
+                            Preferred Tech Stack <span class="text-slate-400 font-normal">(Optional)</span>
+                        </label>
+                        <input type="text" id="tech-stack" name="tech_stack" class="input-field"
+                            placeholder="e.g., React, Node.js, PostgreSQL">
+                        <p class="text-xs text-slate-400 mt-2">Leave empty to use platform-recommended stack.</p>
+                    </div>
+
+                    <!-- Complexity -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-900 mb-3">
+                            Complexity Level
+                        </label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label class="complexity-option cursor-pointer">
+                                <input type="radio" name="complexity" value="beginner" class="sr-only" checked>
+                                <div
+                                    class="p-4 bg-white border-2 border-vibe-500 rounded-xl text-center transition-all complexity-card bg-vibe-50">
+                                    <i class="fas fa-seedling text-green-500 text-lg mb-2"></i>
+                                    <span class="block text-sm font-medium text-slate-900">Beginner</span>
+                                    <span class="text-xs text-slate-500">Simple, well-commented</span>
+                                </div>
+                            </label>
+                            <label class="complexity-option cursor-pointer">
+                                <input type="radio" name="complexity" value="intermediate" class="sr-only">
+                                <div
+                                    class="p-4 bg-white border-2 border-slate-200 rounded-xl text-center transition-all complexity-card hover:border-slate-300">
+                                    <i class="fas fa-code text-blue-500 text-lg mb-2"></i>
+                                    <span class="block text-sm font-medium text-slate-900">Intermediate</span>
+                                    <span class="text-xs text-slate-500">Standard patterns</span>
+                                </div>
+                            </label>
+                            <label class="complexity-option cursor-pointer">
+                                <input type="radio" name="complexity" value="advanced" class="sr-only">
+                                <div
+                                    class="p-4 bg-white border-2 border-slate-200 rounded-xl text-center transition-all complexity-card hover:border-slate-300">
+                                    <i class="fas fa-rocket text-purple-500 text-lg mb-2"></i>
+                                    <span class="block text-sm font-medium text-slate-900">Advanced</span>
+                                    <span class="text-xs text-slate-500">Production-ready</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Special Requirements (Optional) -->
+                    <div>
+                        <label for="requirements" class="block text-sm font-medium text-slate-900 mb-2">
+                            Special Requirements <span class="text-slate-400 font-normal">(Optional)</span>
+                        </label>
+                        <textarea id="requirements" name="requirements" rows="2" class="input-field resize-none"
+                            placeholder="Any specific requirements, integrations, or constraints..."></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="generate-btn" class="w-full btn-primary py-4 text-base">
+                        <span id="btn-text">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            Generate Optimized Prompt
+                        </span>
+                        <span id="btn-loading" class="hidden">
+                            <i class="fas fa-circle-notch spinner"></i>
+                            Generating...
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Output -->
+        <div class="space-y-6">
+
+            <!-- Generated Prompt -->
+            <div class="card p-8 min-h-[600px] flex flex-col">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold text-slate-900 flex items-center">
+                        <i class="fas fa-file-code text-vibe-500 mr-3"></i>
+                        Generated Prompt
+                    </h2>
+                    <button id="copy-btn"
+                        class="hidden px-5 py-2.5 bg-vibe-50 text-vibe-600 rounded-lg hover:bg-vibe-100 transition-colors font-medium text-sm"
+                        onclick="copyPrompt()">
+                        <i class="fas fa-copy mr-2"></i>
+                        Copy
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="flex-grow flex flex-col items-center justify-center text-center p-8">
+                    <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-wand-magic-sparkles text-slate-400 text-3xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-slate-700 mb-2">No Prompt Yet</h3>
+                    <p class="text-slate-500 max-w-sm">
+                        Select a platform, describe your project, and click "Generate" to create your optimized prompt.
+                    </p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loading-state"
+                    class="hidden flex-grow flex flex-col items-center justify-center text-center p-8">
+                    <div class="w-24 h-24 bg-vibe-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-circle-notch spinner text-vibe-500 text-3xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-slate-700 mb-2">Generating Your Prompt</h3>
+                    <p class="text-slate-500 max-w-sm">
+                        Analyzing your project and creating a platform-optimized prompt...
+                    </p>
+                </div>
+
+                <!-- Result State -->
+                <div id="result-state" class="hidden flex-grow overflow-hidden">
+                    <div id="prompt-content"
+                        class="prompt-content bg-slate-50 border border-slate-200 rounded-xl p-6 h-full overflow-y-auto whitespace-pre-wrap"
+                        style="max-height: 70vh;"></div>
+                </div>
+            </div>
+
+            <!-- Platform Tips -->
+            <div id="tips-section" class="hidden card p-6 border-l-4 border-vibe-500">
+                <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                    <i class="fas fa-lightbulb text-vibe-500 mr-3"></i>
+                    Tips for <span id="tips-platform-name" class="ml-1"></span>
+                </h2>
+                <ul id="tips-list" class="space-y-3 text-sm text-slate-600"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Store platform data from server
+    const platformData = {{ platforms | tojson | safe }};
+
+    // Track currently selected platform
+    let selectedPlatform = null;
+
+    // Platform Selection
+    function selectPlatform(platformId) {
+        selectedPlatform = platformId;
+
+        // Update UI - remove selection from all cards
+        document.querySelectorAll('.platform-card').forEach(card => {
+            card.classList.remove('border-vibe-500', 'bg-vibe-50');
+            card.classList.add('border-slate-200', 'bg-white');
+            card.querySelector('.selected-indicator').classList.add('hidden');
+        });
+
+        // Add selection to clicked card
+        const selectedCard = document.querySelector(`[data-platform="${platformId}"]`);
+        selectedCard.classList.remove('border-slate-200', 'bg-white');
+        selectedCard.classList.add('border-vibe-500', 'bg-vibe-50');
+        selectedCard.querySelector('.selected-indicator').classList.remove('hidden');
+
+        // Update platform info section
+        const platform = platformData[platformId];
+        const infoSection = document.getElementById('platform-info');
+
+        document.getElementById('platform-name').textContent = platform.name;
+        document.getElementById('platform-description').textContent = platform.description;
+
+        const stackContainer = document.getElementById('platform-stack');
+        stackContainer.innerHTML = platform.recommended_stack.map(tech =>
+            `<span class="px-3 py-1.5 bg-vibe-100 text-vibe-700 rounded-md text-xs font-medium">${tech}</span>`
+        ).join('');
+
+        infoSection.classList.remove('hidden');
+
+        // Show tips section
+        const tipsSection = document.getElementById('tips-section');
+        document.getElementById('tips-platform-name').textContent = platform.name;
+
+        const tipsList = document.getElementById('tips-list');
+        tipsList.innerHTML = platform.best_practices.map(practice =>
+            `<li class="flex items-start">
+                <i class="fas fa-check text-green-500 mr-3 mt-0.5"></i>
+                <span>${practice}</span>
+            </li>`
+        ).join('');
+
+        tipsSection.classList.remove('hidden');
+    }
+
+    // Complexity Selection
+    document.querySelectorAll('.complexity-option input').forEach(input => {
+        input.addEventListener('change', function () {
+            // Remove selection from all
+            document.querySelectorAll('.complexity-card').forEach(card => {
+                card.classList.remove('border-vibe-500', 'bg-vibe-50');
+                card.classList.add('border-slate-200');
+            });
+
+            // Add selection to current
+            const card = this.closest('.complexity-option').querySelector('.complexity-card');
+            card.classList.remove('border-slate-200');
+            card.classList.add('border-vibe-500', 'bg-vibe-50');
+        });
+    });
+
+    // Form Submission
+    document.getElementById('generate-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (!selectedPlatform) {
+            showToast('Please select a platform first', 'error');
+            return;
+        }
+
+        const projectIdea = document.getElementById('project-idea').value.trim();
+        const projectType = document.getElementById('project-type').value;
+        const techStack = document.getElementById('tech-stack').value.trim();
+        const complexity = document.querySelector('input[name="complexity"]:checked').value;
+        const requirements = document.getElementById('requirements').value.trim();
+
+        if (!projectIdea) {
+            showToast('Please describe your project idea', 'error');
+            return;
+        }
+
+        setLoadingState(true);
+
+        try {
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    platform: selectedPlatform,
+                    project_idea: projectIdea,
+                    project_type: projectType,
+                    tech_stack: techStack,
+                    complexity: complexity,
+                    requirements: requirements
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                displayResult(data.prompt);
+                showToast('Prompt generated successfully!', 'success');
+            } else {
+                showToast(data.error || 'Failed to generate prompt', 'error');
+                setLoadingState(false);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('An error occurred. Please try again.', 'error');
+            setLoadingState(false);
+        }
+    });
+
+    // UI State Management
+    function setLoadingState(isLoading) {
+        const btnText = document.getElementById('btn-text');
+        const btnLoading = document.getElementById('btn-loading');
+        const generateBtn = document.getElementById('generate-btn');
+
+        const emptyState = document.getElementById('empty-state');
+        const loadingState = document.getElementById('loading-state');
+        const resultState = document.getElementById('result-state');
+
+        if (isLoading) {
+            btnText.classList.add('hidden');
+            btnLoading.classList.remove('hidden');
+            generateBtn.disabled = true;
+
+            emptyState.classList.add('hidden');
+            resultState.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+        } else {
+            btnText.classList.remove('hidden');
+            btnLoading.classList.add('hidden');
+            generateBtn.disabled = false;
+
+            loadingState.classList.add('hidden');
+        }
+    }
+
+    function displayResult(prompt) {
+        const emptyState = document.getElementById('empty-state');
+        const loadingState = document.getElementById('loading-state');
+        const resultState = document.getElementById('result-state');
+        const promptContent = document.getElementById('prompt-content');
+        const copyBtn = document.getElementById('copy-btn');
+
+        promptContent.textContent = prompt;
+
+        loadingState.classList.add('hidden');
+        emptyState.classList.add('hidden');
+        resultState.classList.remove('hidden');
+
+        copyBtn.classList.remove('hidden');
+
+        document.getElementById('btn-text').classList.remove('hidden');
+        document.getElementById('btn-loading').classList.add('hidden');
+        document.getElementById('generate-btn').disabled = false;
+    }
+
+    function copyPrompt() {
+        const promptContent = document.getElementById('prompt-content').textContent;
+        copyToClipboard(promptContent, 'Prompt copied to clipboard!');
+    }
+</script>
+{% endblock %}

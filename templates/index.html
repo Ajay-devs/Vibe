@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}V.I.B.E. - Universal Vibe Prompt Generator{% endblock %}
+
+{% block content %}
+<div class="app-container">
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <!-- Logo -->
+        <a href="/" class="sidebar-logo">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            <span>V.I.B.E.</span>
+        </a>
+
+        <!-- Platform List -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-label">Platforms</div>
+
+            {% for platform_id, platform in platforms.items() %}
+            <button type="button" class="sidebar-item" data-platform="{{ platform_id }}"
+                onclick="selectPlatform('{{ platform_id }}')">
+                <i class="fas {{ platform.icon }}" style="color: {{ platform.color }};"></i>
+                <span>{{ platform.name }}</span>
+            </button>
+            {% endfor %}
+        </nav>
+
+        <!-- Footer -->
+        <div class="sidebar-footer">
+            <i class="fas fa-bolt" style="color: var(--primary);"></i>
+            Powered by AI
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="header">
+            <h1>Universal Vibe Prompt Generator</h1>
+            <p id="platform-subtitle">Select a platform from the sidebar to begin</p>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="content-box">
+
+                <!-- Platform Info Card - Shows when platform selected -->
+                <div id="platform-info-card" class="platform-info-card">
+                    <div class="platform-info-header">
+                        <i id="platform-icon" class="fas fa-bolt"></i>
+                        <h3 id="platform-title">Platform Selected</h3>
+                    </div>
+                    <div class="platform-info-content">
+                        <div class="platform-info-item">
+                            <div class="platform-info-label">Best For</div>
+                            <div class="platform-info-value" id="platform-best-for">Full-stack web applications</div>
+                        </div>
+                        <div class="platform-info-item">
+                            <div class="platform-info-label">Recommended Tech</div>
+                            <div class="tech-badges" id="platform-tech"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Section -->
+                <div>
+                    <h2 class="section-title">Your App Name</h2>
+                    <p class="section-desc">Drop a concept, feature, or full app idea. We'll handle the Prompt
+                        Generation.</p>
+                </div>
+
+                <form id="generate-form">
+                    <!-- Project Idea -->
+                    <div class="form-group">
+                        <textarea id="project-idea" class="textarea" rows="5"
+                            placeholder="e.g., 'I want to create a chat app with a dark theme and real-time messaging'"
+                            required></textarea>
+                    </div>
+
+                    <!-- Advanced Options - Now More Visible -->
+                    <details open>
+                        <summary>
+                            <i class="fas fa-sliders"></i>
+                            Advanced Options
+                        </summary>
+
+                        <div class="details-content">
+                            <!-- Project Type -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-folder"></i>
+                                    Project Type
+                                </label>
+                                <select id="project-type" class="input">
+                                    <option value="web app">Web Application</option>
+                                    <option value="mobile app">Mobile Application</option>
+                                    <option value="ui component">UI Component</option>
+                                    <option value="api">API / Backend</option>
+                                    <option value="full stack">Full Stack</option>
+                                    <option value="landing page">Landing Page</option>
+                                    <option value="dashboard">Dashboard</option>
+                                    <option value="e-commerce">E-commerce</option>
+                                    <option value="cli">CLI Tool</option>
+                                </select>
+                            </div>
+
+                            <!-- Tech Stack -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-code"></i>
+                                    Preferred Tech Stack
+                                </label>
+                                <input type="text" id="tech-stack" class="input"
+                                    placeholder="e.g., React, Python, Node.js">
+                            </div>
+
+                            <!-- Complexity -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-layer-group"></i>
+                                    Complexity
+                                </label>
+                                <div class="complexity-grid">
+                                    <label class="complexity-option">
+                                        <input type="radio" name="complexity" value="beginner" checked>
+                                        <div class="complexity-card">
+                                            <span>🌱 Beginner</span>
+                                        </div>
+                                    </label>
+                                    <label class="complexity-option">
+                                        <input type="radio" name="complexity" value="intermediate">
+                                        <div class="complexity-card">
+                                            <span>⚡ Intermediate</span>
+                                        </div>
+                                    </label>
+                                    <label class="complexity-option">
+                                        <input type="radio" name="complexity" value="advanced">
+                                        <div class="complexity-card">
+                                            <span>🚀 Advanced</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Requirements -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-list-check"></i>
+                                    Special Requirements
+                                </label>
+                                <input type="text" id="requirements" class="input"
+                                    placeholder="Any specific requirements...">
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Generate Button - GRADIENT -->
+                    <div class="btn-container">
+                        <button type="submit" id="generate-btn" class="generate-btn">
+                            <span id="btn-text">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                                Generate Prompt
+                            </span>
+                            <span id="btn-loading" class="hidden">
+                                <i class="fas fa-circle-notch spinner"></i>
+                                Generating...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Output Section -->
+                <div id="output-section" class="output-section hidden">
+                    <div class="output-header">
+                        <h2>
+                            <i class="fas fa-file-code"></i>
+                            Generated Prompt
+                        </h2>
+                        <button onclick="copyPrompt()" class="btn-copy">
+                            <i class="fas fa-copy"></i>
+                            Copy
+                        </button>
+                    </div>
+                    <div id="prompt-content" class="output-content"></div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Platform data
+    const platformData = {{ platforms | tojson | safe }};
+    let selectedPlatform = null;
+
+    // Platform selection with visual feedback
+    function selectPlatform(platformId) {
+        selectedPlatform = platformId;
+
+        // Update sidebar UI - remove old selection
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+
+        // Add selection to clicked item
+        document.querySelector(`[data-platform="${platformId}"]`).classList.add('selected');
+
+        // Get platform info
+        const platform = platformData[platformId];
+
+        // Update header subtitle
+        const subtitle = document.getElementById('platform-subtitle');
+        subtitle.innerHTML = 'Now targeting: <span class="platform-name">' + platform.name + '</span> - Optimize for ' + platform.recommended_stack.slice(0, 2).join(' & ');
+
+        // Show and update platform info card
+        const infoCard = document.getElementById('platform-info-card');
+        infoCard.classList.add('visible');
+
+        document.getElementById('platform-icon').className = 'fas ' + platform.icon;
+        document.getElementById('platform-icon').style.color = platform.color;
+        document.getElementById('platform-title').textContent = platform.name + ' Selected';
+        document.getElementById('platform-best-for').textContent = platform.best_for.slice(0, 2).join(', ');
+
+        // Update tech badges
+        const techContainer = document.getElementById('platform-tech');
+        techContainer.innerHTML = platform.recommended_stack.slice(0, 4).map(tech =>
+            '<span class="tech-badge">' + tech + '</span>'
+        ).join('');
+    }
+
+    // Form submission
+    document.getElementById('generate-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (!selectedPlatform) {
+            showToast('Please select a platform from the sidebar', 'error');
+            return;
+        }
+
+        const projectIdea = document.getElementById('project-idea').value.trim();
+        if (!projectIdea) {
+            showToast('Please enter your project idea', 'error');
+            return;
+        }
+
+        const projectType = document.getElementById('project-type').value;
+        const techStack = document.getElementById('tech-stack').value.trim();
+        const complexity = document.querySelector('input[name="complexity"]:checked')?.value || 'beginner';
+        const requirements = document.getElementById('requirements').value.trim();
+
+        setLoading(true);
+
+        try {
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    platform: selectedPlatform,
+                    project_idea: projectIdea,
+                    project_type: projectType,
+                    tech_stack: techStack,
+                    complexity: complexity,
+                    requirements: requirements
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showResult(data.prompt);
+                showToast('Prompt generated successfully!', 'success');
+            } else {
+                showToast(data.error || 'Failed to generate prompt', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('An error occurred. Please try again.', 'error');
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    function setLoading(isLoading) {
+        const btnText = document.getElementById('btn-text');
+        const btnLoading = document.getElementById('btn-loading');
+        const btn = document.getElementById('generate-btn');
+
+        if (isLoading) {
+            btnText.classList.add('hidden');
+            btnLoading.classList.remove('hidden');
+            btn.disabled = true;
+        } else {
+            btnText.classList.remove('hidden');
+            btnLoading.classList.add('hidden');
+            btn.disabled = false;
+        }
+    }
+
+    function showResult(prompt) {
+        document.getElementById('prompt-content').textContent = prompt;
+        document.getElementById('output-section').classList.remove('hidden');
+        document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyPrompt() {
+        const content = document.getElementById('prompt-content').textContent;
+        copyToClipboard(content, 'Prompt copied to clipboard!');
+    }
+</script>
+{% endblock %}
